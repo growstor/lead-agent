@@ -1,8 +1,8 @@
 import {
-  Experimental_Agent as Agent,
+  ToolLoopAgent,
   stepCountIs,
   tool,
-  generateObject,
+  Output,
   generateText
 } from 'ai';
 import {
@@ -21,15 +21,15 @@ export async function qualify(
   lead: FormSchema,
   research: string
 ): Promise<QualificationSchema> {
-  const { object } = await generateObject({
+  const { output } = await generateText({
     model: 'openai/gpt-5',
-    schema: qualificationSchema,
+    output: Output.object({ schema: qualificationSchema }),
     prompt: `Qualify the lead and give a reason for the qualification based on the following information: LEAD DATA: ${JSON.stringify(
       lead
     )} and RESEARCH: ${research}`
   });
 
-  return object;
+  return output;
 }
 
 /**
@@ -194,9 +194,9 @@ const queryKnowledgeBase = tool({
  *
  * This agent is used to research the lead and return a comprehensive report
  */
-export const researchAgent = new Agent({
+export const researchAgent = new ToolLoopAgent({
   model: 'openai/gpt-5',
-  system: `
+  instructions: `
   You are a researcher to find information about a lead. You are given a lead and you need to find information about the lead.
   
   You can use the tools provided to you to find information about the lead: 
